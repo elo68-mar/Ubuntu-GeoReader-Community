@@ -15,4 +15,4 @@ synthesis = {"stop_reason": "end_turn", "content": [{"type": "text", "text": jso
 responses = iter([web, synthesis])
 print("OFFLINE MOCK DEMO: fictional evidence and example URL; no network requests.\n")
 with patch.object(ubuntu_ai, "http_json", side_effect=lambda *args, **kwargs: next(responses)):
-    ubuntu_ai.research("What color is the fictional sample?", "dummy-key")
+    ubuntu_ai.research("What color is the fictional sample?", "dummy-key", allow_external=True)

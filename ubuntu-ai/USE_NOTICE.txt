@@ -1,0 +1,3 @@
+Intended for UBUNTU.AI use as requested by the project owner.
+
+This notice is not access control and does not change existing rights or repository terms. A public GitHub repository and its pull requests are visible to others.

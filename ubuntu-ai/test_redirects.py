@@ -88,7 +88,8 @@ class RedirectTests(unittest.TestCase):
                         payload = {"content": FAKE_BODY} if method == "POST" else None
                         with self.assertRaises(u.ResearchError) as caught:
                             u.http_json(source.base + "/start", payload,
-                                        {"aUtHoRiZaTiOn": FAKE_AUTH, "X-aPi-KeY": FAKE_KEY})
+                                        {"aUtHoRiZaTiOn": FAKE_AUTH, "X-aPi-KeY": FAKE_KEY},
+                                        allow_external=True)
                         self.assertEqual(len(source.records), before + 1)
                         self.assertEqual(source.records[-1][0], method)
                         self.assertFalse(sink.records, "redirect target was contacted")
@@ -104,7 +105,7 @@ class RedirectTests(unittest.TestCase):
                     source.location = location
                     before = len(source.records)
                     with self.assertRaises(u.ResearchError):
-                        u.http_json(source.base + "/start", headers={"x-api-key": FAKE_KEY})
+                        u.http_json(source.base + "/start", headers={"x-api-key": FAKE_KEY}, allow_external=True)
                     self.assertEqual(len(source.records), before + 1)
                     self.assertFalse(sink.records)
             # Even an anonymous first hop cannot reach a second redirect.
@@ -113,14 +114,14 @@ class RedirectTests(unittest.TestCase):
             sink.location = source.base + "/third-hop"
             before = len(source.records)
             with self.assertRaises(u.ResearchError):
-                u.http_json(source.base + "/first-hop")
+                u.http_json(source.base + "/first-hop", allow_external=True)
             self.assertEqual(len(source.records), before + 1)
             self.assertFalse(sink.records)
 
     def test_successful_direct_requests_and_header_delivery(self):
         with patch.dict(os.environ, {"no_proxy": "*", "NO_PROXY": "*"}), LocalServer() as source:
-            self.assertEqual(u.http_json(source.base + "/get", headers={"Authorization": FAKE_AUTH}), {"ok": True})
-            self.assertEqual(u.http_json(source.base + "/post", {"content": FAKE_BODY}, {"x-api-key": FAKE_KEY}), {"ok": True})
+            self.assertEqual(u.http_json(source.base + "/get", headers={"Authorization": FAKE_AUTH}, allow_external=True), {"ok": True})
+            self.assertEqual(u.http_json(source.base + "/post", {"content": FAKE_BODY}, {"x-api-key": FAKE_KEY}, allow_external=True), {"ok": True})
             self.assertEqual(source.records[0][2].get("Authorization"), FAKE_AUTH)
             self.assertEqual(source.records[1][2].get("X-Api-Key"), FAKE_KEY)
             self.assertEqual(json.loads(source.records[1][3]), {"content": FAKE_BODY})
@@ -132,7 +133,7 @@ class RedirectTests(unittest.TestCase):
             output = io.StringIO()
             with contextlib.redirect_stderr(output), contextlib.redirect_stdout(output):
                 with self.assertRaises(u.ResearchError) as caught:
-                    u.http_json(source.base + "/start?secret=" + FAKE_KEY, headers={"x-api-key": FAKE_KEY})
+                    u.http_json(source.base + "/start?secret=" + FAKE_KEY, headers={"x-api-key": FAKE_KEY}, allow_external=True)
             self.assertNotIn(FAKE_KEY, str(caught.exception))
             self.assertNotIn(FAKE_KEY, output.getvalue())
 
